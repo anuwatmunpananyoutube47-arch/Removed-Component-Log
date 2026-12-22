@@ -1,0 +1,114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPartStatus(status) {
+      return status is string && status in ['Serviceable', 'Unserviceable', 'Quarantine'];
+    }
+
+    function isValidDateString(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidPart(data) {
+      return data.id is string && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 80
+        && isValidDateString(data.date)
+        && data.ac is string && data.ac.size() >= 1 && data.ac.size() <= 120
+        && data.ata is string && data.ata.size() <= 120
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.pn is string && data.pn.size() >= 1 && data.pn.size() <= 100
+        && data.sn is string && data.sn.size() >= 1 && data.sn.size() <= 100
+        && isValidPartStatus(data.status)
+        && data.remover is string && data.remover.size() <= 120
+        && data.lic is string && data.lic.size() <= 60
+        && data.wo is string && data.wo.size() <= 80
+        && data.reason is string && data.reason.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppUser(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.role is string && data.role in ['admin', 'user']
+        && data.salt is string && data.salt.size() >= 1 && data.salt.size() <= 64
+        && data.hash is string && data.hash.size() >= 1 && data.hash.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Removed aircraft component life log records
+    // NOTE: App uses custom username/password login (no Firebase Auth token),
+    // so rules validate strict schema integrity, field bounds, and immutability.
+    match /parts/{partId} {
+      allow get: if isValidId(partId);
+      allow list: if true;
+
+      allow create: if isValidId(partId)
+        && isValidPart(incoming())
+        && incoming().keys().hasAll([
+          'id', 'uid', 'date', 'ac', 'ata', 'name', 'pn', 'sn',
+          'status', 'remover', 'lic', 'wo', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'id', 'uid', 'date', 'ac', 'ata', 'name', 'pn', 'sn',
+          'status', 'remover', 'lic', 'wo', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && incoming().id == partId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidPart(incoming())
+        && isValidId(partId)
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'date', 'ac', 'ata', 'name', 'pn', 'sn',
+          'status', 'remover', 'lic', 'wo', 'reason', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(partId);
+    }
+
+    // Custom username/password accounts (salted SHA-256 hashes only)
+    match /appUsers/{userKey} {
+      allow get: if isValidId(userKey);
+      allow list: if true;
+
+      allow create: if isValidId(userKey)
+        && isValidAppUser(incoming())
+        && incoming().keys().hasAll(['name', 'role', 'salt', 'hash', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'role', 'salt', 'hash', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidAppUser(incoming())
+        && isValidId(userKey)
+        && incoming().name == existing().name
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'salt', 'hash', 'updatedAt']);
+
+      allow delete: if isValidId(userKey);
+    }
+  }
+}

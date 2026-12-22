@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "PartRecord": {
+      "title": "PartRecord",
+      "description": "Removed aircraft component life log entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document identifier matching the Firestore document ID."
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Username of the account that created the record."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Component removal date (YYYY-MM-DD)."
+        },
+        "ac": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Aircraft registration and type."
+        },
+        "ata": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Position (ATA chapter / station)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Component part name."
+        },
+        "pn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Part number (P/N)."
+        },
+        "sn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Serial number (S/N)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Serviceable", "Unserviceable", "Quarantine"],
+          "description": "Component status after removal."
+        },
+        "remover": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Name of technician who removed the component."
+        },
+        "lic": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Technician licence number."
+        },
+        "wo": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Tag or work order reference."
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Removal remark or notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "date",
+        "ac",
+        "ata",
+        "name",
+        "pn",
+        "sn",
+        "status",
+        "remover",
+        "lic",
+        "wo",
+        "reason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppAccount": {
+      "title": "AppAccount",
+      "description": "Application account record storing username, role, and salted SHA-256 password hash.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Username used for sign-in."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "user"],
+          "description": "Application role."
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Random salt for password hashing."
+        },
+        "hash": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Salted SHA-256 password hash."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["name", "role", "salt", "hash", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/parts/{partId}": {
+      "schema": { "$ref": "#/entities/PartRecord" },
+      "description": "Removed aircraft component life log records."
+    },
+    "/appUsers/{userKey}": {
+      "schema": { "$ref": "#/entities/AppAccount" },
+      "description": "Application user accounts for username/password sign-in."
+    }
+  }
+}

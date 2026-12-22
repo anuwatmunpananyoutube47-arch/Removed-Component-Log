@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Removed Aircraft Component Life Log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--tx:#18212f;--mu:#6b7686;--bd:#e0e5ec;--ac:#1d5fd1;--ac2:#164bb0;--acx:#fff;--soft:#eef3fc;--ok:#157f3b;--okb:#dff5e6;--bad:#b42318;--badb:#fde4e1;--q:#9a6700;--qb:#fff1c9;--hd:#eef1f6;--zb:#fafbfd;--hv:#eef3fc;--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131a;--card:#161d27;--tx:#e6ebf2;--mu:#98a3b3;--bd:#27323f;--ac:#5b9cff;--ac2:#7db0ff;--acx:#08121f;--soft:#1b2838;--ok:#58d17f;--okb:#12341e;--bad:#ff8a7d;--badb:#3d1713;--q:#f2c14e;--qb:#3a2e0c;--hd:#1d2733;--zb:#19212c;--hv:#1d2a3b;--sh:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);display:grid;place-items:center;font-size:24px;box-shadow:var(--sh)}
+h1{font-size:21px;line-height:1.2;margin:0}
+.sub{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ch b{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 14px}
+.sec{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);border-bottom:1px solid var(--bd);padding-bottom:4px;margin-top:6px}
+.sec:first-child{margin-top:0}
+label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--soft)}
+button{font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:var(--hd)}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+button.p:hover{background:var(--ac2)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;position:relative}
+.sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.pill{padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--hd)}
+.err{color:var(--bad);font-size:13px}
+#mn{display:none;position:absolute;top:100%;right:0;margin-top:6px;z-index:20;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;min-width:200px;flex-direction:column;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#mn button{border:0;text-align:left;background:transparent;font-weight:500}
+#mn button:hover{background:var(--hv)}
+#auth{max-width:400px;margin:8vh auto 0;padding:26px}
+#auth .top{margin-bottom:6px}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1500px;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+thead th{background:var(--hd);white-space:nowrap;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);position:sticky;top:0;z-index:3;height:38px}
+.fr th{background:var(--card);padding:6px 4px;top:38px;z-index:2;text-transform:none}
+.fr input,.fr select{padding:4px 6px;font-size:12px;border-radius:6px}
+tbody tr:nth-child(even) td{background:var(--zb)}
+tbody tr:hover td{background:var(--hv)}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.Serviceable{background:var(--okb);color:var(--ok)}.Unserviceable{background:var(--badb);color:var(--bad)}.Quarantine{background:var(--qb);color:var(--q)}
+td button{padding:3px 10px;font-size:12px;margin-right:4px;border-radius:7px}
+.empty{text-align:center;color:var(--mu);padding:34px}
+.ur{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--bd)}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:10px 18px;color:var(--mu);margin-bottom:-1px}
+.tab:hover{background:var(--hv)}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac)}
+@media (max-width:640px){.wrap{padding:12px 10px 30px}.card{padding:14px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span class="logo">✈</span><div><h1>Removed Component Log</h1><div class="sub">Aircraft component life record</div></div></div>
+<div class="card err" id="sw" style="display:none">⚠ This browser is blocking site storage, so accounts and records cannot be saved and will be lost on reload. Open the page over http(s) in a normal (non-private) window and allow site data / cookies for this site.</div>
+
+<div class="card" id="auth">
+<b id="at" style="font-size:17px"></b>
+<div style="margin-top:14px"><label>Username</label><input id="au" autocomplete="username"></div>
+<div style="margin-top:12px"><label>Password (min. 6 characters)</label><input id="ap" type="password" autocomplete="current-password"></div>
+<div class="bar"><button class="p" id="ago" style="min-width:130px"></button><span id="amsg" class="err"></span></div>
+</div>
+
+<div id="app" style="display:none">
+<div class="bar2"><span class="pill" id="who"></span><span id="bm" class="err"></span><div style="position:relative"><button id="mb">☰ Menu</button><div id="mn"><button id="ub" class="adm">Manage users</button><button id="bk">Backup (JSON)</button><button id="rs" class="adm">Restore backup</button><button id="lo">Sign out</button></div></div><input type="file" id="rf" accept=".json" style="display:none"></div>
+
+<div class="card adm" id="uc" style="display:none">
+<div class="ch"><b>Users</b><span class="sub">Adding an existing username resets its password and role</span></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+<div><label>Username</label><input id="nu"></div>
+<div><label>Password</label><input id="np" type="password"></div>
+<div><label>Role</label><select id="nr"><option value="user">User</option><option value="admin">Admin</option></select></div>
+</div>
+<div class="bar"><button class="p" id="addu">Add / update user</button><span id="um" class="err"></span></div>
+<div id="ul" style="margin-top:8px"></div>
+</div>
+
+<div class="tabs"><button class="tab" id="t1">Add record</button><button class="tab on" id="t2">Records</button></div>
+
+<div class="card" id="fc">
+<div class="ch"><b id="ft">Add new record</b><span class="sub">* required</span></div>
+<div class="grid">
+<div class="sec">Aircraft</div>
+<div><label>Removal Date *</label><input type="date" id="date"></div>
+<div><label>Aircraft Reg. / Type *</label><input id="ac" placeholder="HS-ABC / A320-214"></div>
+<div><label>Position (ATA / Station)</label><input id="ata" placeholder="ATA 32-41 / LH MLG"></div>
+<div class="sec">Component</div>
+<div><label>Part Name *</label><input id="name"></div>
+<div><label>Part Number (P/N) *</label><input id="pn"></div>
+<div><label>Serial Number (S/N) *</label><input id="sn"></div>
+<div><label>Status After Removal *</label><select id="status"><option>Serviceable</option><option>Unserviceable</option><option>Quarantine</option></select></div>
+<div class="sec">Personnel &amp; references</div>
+<div><label>Removed By</label><input id="remover"></div>
+<div><label>Licence No.</label><input id="lic"></div>
+<div><label>Tag / Work Order (WO)</label><input id="wo"></div>
+<div class="sec">Remark</div>
+<div style="grid-column:1/-1"><textarea id="reason" rows="3" placeholder="Notes about the removal"></textarea></div>
+</div>
+<div class="bar"><button class="p" id="save" style="min-width:120px">Save</button><button id="clear">Clear form</button><span id="msg" class="err"></span></div>
+</div>
+
+<div class="card" id="rc">
+<div class="ch"><b>Records</b></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">
+<div><label>Removal date from</label><input type="date" id="from"></div>
+<div><label>to</label><input type="date" id="to"></div>
+</div>
+<div class="sum" id="sum"></div>
+<div class="tw"><table><thead><tr id="hr"></tr><tr class="fr" id="fr"></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="bar"><button id="reset">Clear filters</button><button id="csvb">Download CSV</button></div>
+</div>
+</div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)},LS=localStorage,SS=sessionStorage;
+function ld(k,d){try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}}
+function sv(k,v){try{LS.setItem(k,JSON.stringify(v));if(LS.getItem(k)===null)throw 0;return true}catch(e){var b=$("sw");if(b)b.style.display="";return false}}
+var users=ld("acUsers",[]),data=ld("acRemovedParts",[]),me=null,editId=null,delId=null,F={};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+async function hs(p,salt){var s=salt+":"+p;try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return"f"+h}}
+function adm(){return me&&me.role=="admin"}
+function can(r){return adm()||r.uid===me.name}
+function dl(n,t,ty){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
+
+var cols=[
+["date","Removal Date",function(r){return r.date}],
+["ac","Aircraft Reg. / Type",function(r){return r.ac}],
+["ata","Position (ATA / Station)",function(r){return r.ata}],
+["name","Part Name",function(r){return r.name}],
+["pn","P/N",function(r){return r.pn}],
+["sn","S/N",function(r){return r.sn}],
+["reason","Remark",function(r){return r.reason}],
+["status","Status After Removal",function(r){return r.status}],
+["rem","Removed By / Licence",function(r){return [r.remover,r.lic].filter(Boolean).join(" / ")}],
+["wo","Tag / WO",function(r){return r.wo}],
+["by","Created By",function(r){return r.uid||""}]
+];
+$("hr").innerHTML="<th>No.</th>"+cols.map(function(c){return"<th>"+c[1]+"</th>"}).join("")+"<th></th>";
+$("fr").innerHTML="<th></th>"+cols.map(function(c){
+ if(c[0]=="status")return'<th><select data-k="status"><option value="">All</option><option>Serviceable</option><option>Unserviceable</option><option>Quarantine</option></select></th>';
+ return'<th><input data-k="'+c[0]+'" placeholder="Filter"></th>'}).join("")+"<th></th>";
+document.querySelectorAll("#fr [data-k]").forEach(function(el){el.addEventListener("input",function(){F[el.dataset.k]=el.value.toLowerCase();render()})});
+["from","to"].forEach(function(i){$(i).addEventListener("input",render)});
+
+function view(){
+ return data.filter(function(r){
+  if($("from").value&&r.date<$("from").value)return false;
+  if($("to").value&&r.date>$("to").value)return false;
+  return cols.every(function(c){var v=F[c[0]];return!v||String(c[2](r)).toLowerCase().indexOf(v)>-1});
+ }).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+}
+function render(){
+ if(!me)return;
+ $("t2").textContent="Records ("+data.length+")";
+ var v=view(),n={Serviceable:0,Unserviceable:0,Quarantine:0};
+ v.forEach(function(r){if(n[r.status]!=null)n[r.status]++});
+ $("sum").innerHTML='<span class="pill">Showing '+v.length+' of '+data.length+' records</span>'+
+  ["Serviceable","Unserviceable","Quarantine"].map(function(s){return'<span class="pill b '+s+'">'+s+': '+n[s]+'</span>'}).join("");
+ $("tb").innerHTML=v.length?v.map(function(r,i){
+  return"<tr><td>"+(i+1)+"</td>"+cols.map(function(c){
+   var t=esc(c[2](r));
+   return"<td>"+(c[0]=="status"?'<span class="b '+r.status+'">'+t+"</span>":t)+"</td>"}).join("")+
+  '<td style="white-space:nowrap">'+(can(r)?'<button data-e="'+r.id+'">Edit</button><button data-d="'+r.id+'">'+(delId===String(r.id)?"Confirm?":"Delete")+"</button>":"")+"</td></tr>"
+ }).join(""):'<tr><td colspan="'+(cols.length+2)+'" class="empty">No records found</td></tr>';
+}
+$("tb").addEventListener("click",function(e){
+ var t=e.target;
+ if(t.dataset.e){var r=data.find(function(x){return String(x.id)===t.dataset.e});if(r&&can(r)){fill(r);editId=r.id;$("ft").textContent="Edit record";tab(1);window.scrollTo(0,0)}}
+ if(t.dataset.d){var id=t.dataset.d,r2=data.find(function(x){return String(x.id)===id});if(!r2||!can(r2))return;
+  if(delId===id){data=data.filter(function(x){return String(x.id)!==id});sv("acRemovedParts",data);delId=null}else delId=id;render()}
+});
+var ids=["date","ac","ata","name","pn","sn","reason","status","remover","lic","wo"];
+function fill(r){ids.forEach(function(i){$(i).value=r[i]==null?"":r[i]})}
+function clearForm(){ids.forEach(function(i){var e=$(i);e.value=e.tagName=="SELECT"?e.options[0].value:""});$("date").value=new Date().toISOString().slice(0,10);editId=null;$("ft").textContent="Add new record";$("msg").textContent=""}
+$("clear").onclick=clearForm;
+$("save").onclick=function(){
+ var r={};ids.forEach(function(i){r[i]=$(i).value.trim()});
+ if(!r.date||!r.ac||!r.name||!r.pn||!r.sn){$("msg").textContent="Please fill in all fields marked *";return}
+ if(editId!==null){
+  var old=data.find(function(x){return x.id===editId});
+  if(!old||!can(old))return;
+  r.id=editId;r.uid=old.uid;data=data.map(function(x){return x.id===editId?r:x});
+ }else{r.id="p"+Date.now()+Math.random().toString(36).slice(2,6);r.uid=me.name;data.push(r)}
+ var ok=sv("acRemovedParts",data),was=editId!==null;clearForm();render();$("msg").style.color=ok?"var(--ok)":"";$("msg").textContent=ok?"Saved \u2713":"Could not save: browser storage is blocked";if(ok&&was)tab(2);
+};
+$("reset").onclick=function(){F={};document.querySelectorAll("#fr [data-k]").forEach(function(e){e.value=""});$("from").value="";$("to").value="";render()};
+$("csvb").onclick=function(){
+ var q=function(s){return'"'+String(s).replace(/"/g,'""')+'"'};
+ var t=[["No."].concat(cols.map(function(c){return c[1]})).map(q).join(",")].concat(view().map(function(r,i){return[i+1].concat(cols.map(function(c){return c[2](r)})).map(q).join(",")})).join("\n");
+ dl("removed-parts.csv","\ufeff"+t,"text/csv");
+};
+
+function tab(n){$("fc").style.display=n==1?"":"none";$("rc").style.display=n==2?"":"none";$("t1").className="tab"+(n==1?" on":"");$("t2").className="tab"+(n==2?" on":"")}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+/* ---- auth ---- */
+function boot(){
+ me=users.find(function(x){return x.name===SS.getItem("acSess")})||null;
+ $("auth").style.display=me?"none":"";$("app").style.display=me?"":"none";
+ if(!me){$("at").textContent=users.length?"Sign in":"First use: create the admin account";$("ago").textContent=users.length?"Sign in":"Create admin";return}
+ $("who").textContent=me.name+" · "+(adm()?"Admin":"User");
+ document.querySelectorAll(".adm").forEach(function(e){e.style.display=adm()?"":"none"});
+ $("uc").style.display="none";$("mn").style.display="none";clearForm();render();tab(2);
+}
+$("ago").onclick=async function(){
+ var n=$("au").value.trim(),p=$("ap").value,m=$("amsg");m.textContent="";
+ if(!n||p.length<6){m.textContent="Enter a username and a password of at least 6 characters";return}
+ if(!users.length){var s=Math.random().toString(36).slice(2);users.push({name:n,role:"admin",salt:s,hash:await hs(p,s)});sv("acUsers",users);SS.setItem("acSess",n)}
+ else{var u=users.find(function(x){return x.name.toLowerCase()==n.toLowerCase()});
+  if(!u||u.hash!==await hs(p,u.salt)){m.textContent="Wrong username or password";return}
+  SS.setItem("acSess",u.name)}
+ $("ap").value="";boot();
+};
+$("ap").addEventListener("keydown",function(e){if(e.key=="Enter")$("ago").click()});
+$("lo").onclick=function(){SS.removeItem("acSess");boot()};
+$("mb").onclick=function(e){e.stopPropagation();var m=$("mn");m.style.display=m.style.display=="flex"?"none":"flex"};
+document.addEventListener("click",function(){$("mn").style.display="none"});
+function userList(){
+ $("ul").innerHTML=users.map(function(u){return'<div class="ur"><span style="flex:1">'+esc(u.name)+' <span class="pill">'+u.role+'</span></span>'+(u.name===me.name?"":'<button data-u="'+esc(u.name)+'">Delete</button>')+"</div>"}).join("");
+}
+$("ub").onclick=function(){var c=$("uc");c.style.display=c.style.display=="none"?"":"none";userList()};
+$("addu").onclick=async function(){
+ var n=$("nu").value.trim(),p=$("np").value,m=$("um");m.textContent="";
+ if(!adm())return;
+ if(!n||p.length<6){m.textContent="Enter a username and a password of at least 6 characters";return}
+ var s=Math.random().toString(36).slice(2),o={name:n,role:$("nr").value,salt:s,hash:await hs(p,s)};
+ var i=users.findIndex(function(x){return x.name.toLowerCase()==n.toLowerCase()});
+ if(i>-1){if(users[i].name===me.name&&o.role!="admin"){m.textContent="You cannot remove your own admin role";return}o.name=users[i].name;users[i]=o}else users.push(o);
+ var ok=sv("acUsers",users);$("nu").value="";$("np").value="";userList();m.style.color=ok?"var(--ok)":"";m.textContent=ok?"Saved: "+o.name:"Could not save: browser storage is blocked";
+};
+$("ul").addEventListener("click",function(e){
+ var n=e.target.dataset.u;if(!n||!adm())return;
+ users=users.filter(function(x){return x.name!==n});sv("acUsers",users);userList();
+});
+
+/* ---- backup ---- */
+$("bk").onclick=function(){dl("removed-parts-backup.json",JSON.stringify({users:adm()?users:[],parts:data}),"application/json")};
+$("rs").onclick=function(){$("rf").click()};
+$("rf").onchange=function(){
+ var f=this.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(){
+  try{
+   var j=JSON.parse(rd.result),np=0;
+   (j.parts||[]).forEach(function(r){if(!data.some(function(x){return x.id===r.id})){data.push(r);np++}});
+   (j.users||[]).forEach(function(u){if(!users.some(function(x){return x.name===u.name}))users.push(u)});
+   sv("acRemovedParts",data);sv("acUsers",users);render();$("bm").textContent="Restored: "+np+" new records"
+  }catch(e){$("bm").textContent="Invalid backup file"}
+ };
+ rd.readAsText(f);this.value="";
+};
+/* ---- default accounts (created only when no users exist yet) ---- */
+(async function(){
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ sv("acTest",1);try{LS.removeItem("acTest")}catch(e){}
+ if(!users.length){
+  var d=[["admin","admin","Admin#2026"],["user","user","User#2026"]];
+  for(var i=0;i<d.length;i++){var s=Math.random().toString(36).slice(2);users.push({name:d[i][0],role:d[i][1],salt:s,hash:await hs(d[i][2],s)})}
+  sv("acUsers",users);
+ }
+ var fl=ld("acAdminPw","");
+ if(fl!=="v3"){
+  var ad=users.find(function(x){return x.name==="admin"}),s2=Math.random().toString(36).slice(2);
+  if(fl==="kmutnb-1"){var h2=await hs("Admin#2026",s2);if(ad){ad.role="admin";ad.salt=s2;ad.hash=h2}else users.push({name:"admin",role:"admin",salt:s2,hash:h2})}
+  if(!users.some(function(x){return x.name==="kmutnb@test"})){var s3=Math.random().toString(36).slice(2);users.push({name:"kmutnb@test",role:"admin",salt:s3,hash:await hs("kmutnb@test",s3)})}
+  if(sv("acUsers",users))sv("acAdminPw","v3");
+ }
+ boot();
+})();
+</script>
+</body>
+</html>

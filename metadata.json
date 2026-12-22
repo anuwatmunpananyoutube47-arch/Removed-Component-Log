@@ -1,0 +1,6 @@
+{
+  "name": "Removed Component Log",
+  "description": "Aircraft component life record for tracking removed aircraft parts, serviceability statuses, personnel licences, and work orders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
